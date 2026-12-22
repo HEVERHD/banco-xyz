@@ -7,6 +7,12 @@ App móvil bancaria hecha con React Native y Expo (SDK 58) para la prueba técni
 - Transferencias inmediatas o programadas para una fecha futura, con comprobante.
 - Listado de transferencias con filtros por destinatario, valor y fecha.
 
+## Capturas
+
+| Login | Inicio | Transferir | Comprobante | Listado |
+| --- | --- | --- | --- | --- |
+| <img src="docs/screenshots/login.png" alt="Pantalla de login" width="160"> | <img src="docs/screenshots/inicio.png" alt="Saldo y últimas transferencias" width="160"> | <img src="docs/screenshots/transferir.png" alt="Formulario de transferencia" width="160"> | <img src="docs/screenshots/comprobante.png" alt="Comprobante de la transferencia" width="160"> | <img src="docs/screenshots/listado.png" alt="Listado con filtros" width="160"> |
+
 ## Requisitos
 
 - Node.js 22.13 o superior de la rama 22, o 24.3 o superior de la rama 24.
