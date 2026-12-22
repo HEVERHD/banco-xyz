@@ -111,7 +111,7 @@ describe('transferencia', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Transferir' }));
 
     expect(screen.getByText('Ingresa un valor mayor que cero.')).toBeOnTheScreen();
-    expect(screen.getByText('Ingresa un CPF o CNPJ válido.')).toBeOnTheScreen();
+    expect(screen.getByText('El CPF tiene 11 dígitos y el CNPJ, 14 caracteres.')).toBeOnTheScreen();
     expect(alert).not.toHaveBeenCalled();
   });
 

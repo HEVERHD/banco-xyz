@@ -43,7 +43,7 @@ export function validateTransfer(
     errors.cents = 'El valor supera tu saldo disponible.';
   }
   if (!isDocument(normalizeDocument(form.document))) {
-    errors.document = 'Ingresa un CPF o CNPJ válido.';
+    errors.document = 'El CPF tiene 11 dígitos y el CNPJ, 14 caracteres.';
   }
   if (toIsoDate(form.date) < toIsoDate(today)) {
     errors.date = 'Elige hoy o una fecha futura.';
