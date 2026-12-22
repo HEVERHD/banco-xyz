@@ -4,11 +4,7 @@ import { isDocument, normalizeDocument } from '@/utils/document';
 /** El formulario no ofrece otra moneda. */
 export const CURRENCY = 'BRL';
 
-// Mantiene los centavos muy por debajo del límite de precisión de un number.
-const MAX_AMOUNT_DIGITS = 11;
-
 export type TransferForm = {
-  /** En centavos, para que el valor digitado sea siempre un entero exacto. */
   cents: number;
   document: string;
   date: Date;
@@ -27,11 +23,6 @@ export type TransferPayload = {
   payeerDocument: string;
   transferDate: string;
 };
-
-/** Los dígitos entran por la derecha: "5" es R$ 0,05 y "500" es R$ 5,00. */
-export function parseCents(text: string): number {
-  return Number(text.replace(/\D/g, '').replace(/^0+/, '').slice(0, MAX_AMOUNT_DIGITS));
-}
 
 export function validateTransfer(form: TransferForm, today: Date): TransferErrors {
   const errors: TransferErrors = {};

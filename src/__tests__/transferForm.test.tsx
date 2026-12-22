@@ -2,8 +2,9 @@ import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Platform } from 'react-native';
 
+import { parseCents } from '@/components/AmountField';
 import { DateField } from '@/components/DateField';
-import { parseCents, validateTransfer } from '@/features/transfers/transferForm';
+import { validateTransfer } from '@/features/transfers/transferForm';
 import { isDocument, normalizeDocument } from '@/utils/document';
 
 jest.mock('@react-native-community/datetimepicker', () => ({

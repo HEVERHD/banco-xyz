@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text } from 'react-native';
 
+import { AmountField } from '@/components/AmountField';
 import { Button } from '@/components/Button';
 import { DateField } from '@/components/DateField';
 import { TextField } from '@/components/TextField';
@@ -9,7 +10,6 @@ import { useAuth } from '@/features/auth/AuthContext';
 import { sendTransfer } from '@/features/transfers/sendTransfer';
 import {
   CURRENCY,
-  parseCents,
   toPayload,
   validateTransfer,
   type TransferErrors,
@@ -75,13 +75,12 @@ export default function TransferScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <TextField
+        <AmountField
           label="Valor"
-          value={cents === 0 ? '' : formatCurrency(cents / 100, CURRENCY)}
-          onChangeText={(text) => setCents(parseCents(text))}
+          cents={cents}
+          currency={CURRENCY}
+          onChange={setCents}
           error={fieldErrors.cents}
-          placeholder={formatCurrency(0, CURRENCY)}
-          keyboardType="number-pad"
         />
         <TextField
           label="CPF o CNPJ del destinatario"

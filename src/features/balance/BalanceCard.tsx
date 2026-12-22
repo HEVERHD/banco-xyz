@@ -1,13 +1,14 @@
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
-import { Button } from '@/components/Button';
+import { LoadError } from '@/components/LoadError';
+import { useAuthorizedQuery } from '@/features/auth/useAuthorizedQuery';
 import { colors } from '@/theme';
 import { formatCurrency } from '@/utils/currency';
 
-import { useBalance } from './useBalance';
+import { isBalance } from './balance';
 
 export function BalanceCard() {
-  const { state, retry } = useBalance();
+  const { state, retry } = useAuthorizedQuery('/balance', isBalance);
 
   return (
     <View style={styles.card}>
@@ -16,16 +17,11 @@ export function BalanceCard() {
         <ActivityIndicator accessibilityLabel="Cargando saldo" color={colors.primary} />
       )}
       {state.status === 'error' && (
-        <>
-          <Text accessibilityRole="alert" style={styles.error}>
-            No fue posible cargar el saldo.
-          </Text>
-          <Button title="Reintentar" onPress={retry} />
-        </>
+        <LoadError message="No fue posible cargar el saldo." onRetry={retry} />
       )}
       {state.status === 'success' && (
         <Text style={styles.amount}>
-          {formatCurrency(state.balance.accountBalance, state.balance.currency)}
+          {formatCurrency(state.data.accountBalance, state.data.currency)}
         </Text>
       )}
     </View>
@@ -42,5 +38,4 @@ const styles = StyleSheet.create({
   },
   label: { color: colors.textMuted, fontSize: 14 },
   amount: { color: colors.text, fontSize: 32, fontWeight: '700' },
-  error: { color: colors.error, fontSize: 14 },
 });
