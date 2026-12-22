@@ -16,7 +16,9 @@ function balanceOf(accountBalance: number) {
 }
 
 beforeEach(() => {
-  jest.resetAllMocks();
+  // resetAllMocks borraría también los mocks internos de React Native.
+  api.mockReset();
+  jest.mocked(SecureStore.deleteItemAsync).mockReset();
   jest.mocked(SecureStore.getItemAsync).mockResolvedValue(JSON.stringify(testSession));
 });
 

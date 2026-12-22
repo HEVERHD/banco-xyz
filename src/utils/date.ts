@@ -14,3 +14,8 @@ export function isIsoDate(value: string): boolean {
   const [, year, month, day] = match.map(Number);
   return toIsoDate(new Date(year, month - 1, day)) === value;
 }
+
+/** Convierte YYYY-MM-DD en DD/MM/YYYY para mostrarla. */
+export function formatIsoDate(value: string): string {
+  return value.split('-').reverse().join('/');
+}

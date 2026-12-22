@@ -19,7 +19,7 @@ describe('navegación con sesión iniciada', () => {
   });
 
   it.each([
-    ['Nueva transferencia', '/transfer', 'Formulario de transferencia'],
+    ['Nueva transferencia', '/transfer', 'CPF o CNPJ del destinatario'],
     ['Ver transferencias', '/transfers', 'Lista de transferencias'],
   ])('"%s" lleva a %s', async (link, pathname, content) => {
     await renderRouter('src/app');

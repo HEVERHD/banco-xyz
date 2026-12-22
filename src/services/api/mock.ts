@@ -1,4 +1,5 @@
 import { isIsoDate, toIsoDate } from '@/utils/date';
+import { isDocument } from '@/utils/document';
 
 import type { ApiRequest, ApiResponse } from './client';
 
@@ -75,7 +76,7 @@ function transfer(body: unknown): ApiResponse {
     Number.isFinite(value) &&
     value > 0 &&
     currency === CURRENCY &&
-    /^(\d{11}|\d{14})$/.test(payeerDocument) &&
+    isDocument(payeerDocument) &&
     isIsoDate(transferDate) &&
     transferDate >= today;
   // Una transferencia programada solo necesita saldo el día en que se debita.
