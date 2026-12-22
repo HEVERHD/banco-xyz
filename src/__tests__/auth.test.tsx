@@ -1,6 +1,7 @@
-import { fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
 import * as SecureStore from 'expo-secure-store';
+import { Alert } from 'react-native';
 
 import { login } from '@/features/auth/login';
 import { ApiError } from '@/services/api/client';
@@ -18,7 +19,10 @@ async function submit(email: string, password: string) {
 
 beforeEach(() => {
   resetAuthStore();
-  jest.resetAllMocks();
+  // resetAllMocks borraría también los mocks internos de React Native.
+  jest.mocked(login).mockReset();
+  jest.mocked(SecureStore.setItemAsync).mockReset();
+  jest.mocked(SecureStore.deleteItemAsync).mockReset();
   jest.mocked(SecureStore.getItemAsync).mockResolvedValue(null);
 });
 
@@ -73,11 +77,26 @@ describe('autenticación', () => {
     expect(await screen.findByLabelText('Contraseña')).toBeOnTheScreen();
   });
 
-  it('al salir, borra la sesión y vuelve al login', async () => {
+  it('muestra y oculta la contraseña', async () => {
+    await renderRouter('src/app');
+    expect((await screen.findByLabelText('Contraseña')).props.secureTextEntry).toBe(true);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Mostrar contraseña' }));
+    expect(screen.getByLabelText('Contraseña').props.secureTextEntry).toBe(false);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Ocultar contraseña' }));
+    expect(screen.getByLabelText('Contraseña').props.secureTextEntry).toBe(true);
+  });
+
+  it('al confirmar la salida, borra la sesión y vuelve al login', async () => {
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     jest.mocked(SecureStore.getItemAsync).mockResolvedValue(JSON.stringify(testSession));
     await renderRouter('src/app');
 
     await fireEvent.press(await screen.findByRole('button', { name: 'Cerrar sesión' }));
+    expect(SecureStore.deleteItemAsync).not.toHaveBeenCalled();
+    const confirm = alert.mock.calls[0][2]?.find(({ text }) => text === 'Cerrar sesión');
+    await act(async () => confirm?.onPress?.());
 
     expect(await screen.findByLabelText('Contraseña')).toBeOnTheScreen();
     expect(screen).toHavePathname('/login');

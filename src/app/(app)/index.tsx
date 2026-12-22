@@ -1,43 +1,30 @@
-import { Link } from 'expo-router';
-import { Alert, ScrollView, StyleSheet, Text } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { Button } from '@/components/Button';
+import { ActionLink } from '@/components/ActionLink';
 import { useAuthStore } from '@/features/auth/authStore';
 import { BalanceCard } from '@/features/balance/BalanceCard';
+import { RecentTransfers } from '@/features/transfers/RecentTransfers';
 import { colors } from '@/theme';
 
 export default function HomeScreen() {
-  const session = useAuthStore((state) => state.session);
-  const signOut = useAuthStore((state) => state.signOut);
-
-  async function handleSignOut() {
-    try {
-      await signOut();
-    } catch {
-      Alert.alert('No fue posible cerrar sesión', 'Inténtalo de nuevo.');
-    }
-  }
+  const name = useAuthStore((state) => state.session?.user.name);
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <Text accessibilityRole="header" style={styles.greeting}>
-        Hola, {session?.user.name}
-      </Text>
+      <Text style={styles.greeting}>Hola, {name}</Text>
       <BalanceCard />
-      <Link href="/transfer" style={styles.link}>
-        Nueva transferencia
-      </Link>
-      <Link href="/transfers" style={styles.link}>
-        Ver transferencias
-      </Link>
-      <Button title="Cerrar sesión" onPress={handleSignOut} />
+      <View style={styles.actions}>
+        <ActionLink href="/transfer" icon="send" title="Nueva transferencia" />
+        <ActionLink href="/transfers" icon="list" title="Ver transferencias" />
+      </View>
+      <RecentTransfers />
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  content: { padding: 24, gap: 16 },
+  content: { padding: 24, gap: 20 },
   greeting: { color: colors.text, fontSize: 20, fontWeight: '600' },
-  link: { paddingVertical: 12, color: colors.primary, fontSize: 16, fontWeight: '600' },
+  actions: { flexDirection: 'row', gap: 12 },
 });
