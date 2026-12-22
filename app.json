@@ -33,6 +33,13 @@
           "imageWidth": 140
         }
       ],
+      [
+        "expo-navigation-bar",
+        {
+          "enforceContrast": false,
+          "style": "dark"
+        }
+      ],
       "expo-system-ui"
     ],
     "experiments": {
