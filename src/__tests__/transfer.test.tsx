@@ -3,12 +3,14 @@ import { renderRouter } from 'expo-router/testing-library';
 import * as SecureStore from 'expo-secure-store';
 import { Alert, type AlertButton } from 'react-native';
 
+import { confirmIdentity } from '@/features/transfers/confirmIdentity';
 import { mockRequest } from '@/services/api/mock';
 import { toIsoDate } from '@/utils/date';
 
 import { resetAuthStore, testSession } from './session.fixture';
 
 jest.mock('expo-secure-store');
+jest.mock('@/features/transfers/confirmIdentity');
 jest.mock('@/services/api/mock', () => ({ MOCK_TOKEN: 'mock-token', mockRequest: jest.fn() }));
 jest.mock('@react-native-community/datetimepicker', () => ({
   __esModule: true,
@@ -39,6 +41,7 @@ beforeEach(() => {
   // resetAllMocks borraría también los mocks internos de React Native.
   alert.mockReset();
   api.mockReset();
+  jest.mocked(confirmIdentity).mockReset().mockResolvedValue(true);
   jest.mocked(SecureStore.getItemAsync).mockResolvedValue(JSON.stringify(testSession));
   transferResponse = { status: 200, body: { status: 'success' } };
   api.mockImplementation(async (path) =>
@@ -101,6 +104,20 @@ describe('transferencia', () => {
     expect(screen.getByRole('button', { name: 'Transferir' })).toBeDisabled();
     await answerConfirmation('Cancelar');
 
+    expect(sentTransfers()).toEqual([]);
+    expect(screen.getByRole('button', { name: 'Transferir' })).toBeEnabled();
+  });
+
+  it('no envía nada si no se confirma la identidad, y permite intentar de nuevo', async () => {
+    jest.mocked(confirmIdentity).mockResolvedValue(false);
+    await fillForm('500', '11111111111');
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Transferir' }));
+    await answerConfirmation('Confirmar');
+
+    expect(
+      screen.getByText('No se confirmó tu identidad. La transferencia no se envió.'),
+    ).toBeOnTheScreen();
     expect(sentTransfers()).toEqual([]);
     expect(screen.getByRole('button', { name: 'Transferir' })).toBeEnabled();
   });

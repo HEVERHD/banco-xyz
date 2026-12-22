@@ -8,6 +8,7 @@ import { DateField } from '@/components/DateField';
 import { TextField } from '@/components/TextField';
 import { useAuthorizedQuery } from '@/features/auth/useAuthorizedQuery';
 import { isBalance } from '@/features/balance/balance';
+import { confirmIdentity } from '@/features/transfers/confirmIdentity';
 import { sendTransfer } from '@/features/transfers/sendTransfer';
 import {
   CURRENCY,
@@ -60,6 +61,12 @@ export default function TransferScreen() {
 
   async function send(payload: TransferPayload) {
     try {
+      const amount = formatCurrency(payload.value, payload.currency);
+      if (!(await confirmIdentity(`Confirma tu transferencia de ${amount}`))) {
+        setSubmitError('No se confirmó tu identidad. La transferencia no se envió.');
+        return;
+      }
+
       await sendTransfer(payload);
       setSentTransfer(payload);
     } catch (error) {

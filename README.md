@@ -6,7 +6,8 @@ App móvil bancaria hecha con React Native y Expo (SDK 58) para la prueba técni
 
 - Login con correo y contraseña, y sesión guardada en el dispositivo.
 - Saldo actual, que se puede ocultar, y últimas transferencias en la página inicial.
-- Transferencias inmediatas o programadas para una fecha futura, con comprobante.
+- Transferencias inmediatas o programadas para una fecha futura, confirmadas con huella,
+  rostro o PIN, y con comprobante.
 - Listado de transferencias con filtros por destinatario, valor y fecha.
 
 ## Capturas
@@ -105,6 +106,9 @@ src/
 - **Valores:** el formulario trabaja en centavos enteros para no perder precisión.
 - **Confirmación:** antes de transferir se muestran los datos. Si la API no responde, la app pide
   revisar el listado antes de repetir, porque la transferencia pudo haberse hecho.
+- **Biometría:** antes de enviar se pide la huella, el rostro o el PIN del teléfono. Si no tiene
+  ningún bloqueo configurado, basta con el diálogo. Es una barrera local: en un producto real, el
+  servidor también tendría que autorizar la operación.
 - **Moneda y documentos:** la documentación no los especifica; se usan reales (BRL) y CPF o CNPJ.
 
 ## Limitaciones
