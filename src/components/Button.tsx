@@ -6,9 +6,12 @@ type Props = {
   title: string;
   onPress: () => void;
   loading?: boolean;
+  variant?: 'primary' | 'secondary';
 };
 
-export function Button({ title, onPress, loading = false }: Props) {
+export function Button({ title, onPress, loading = false, variant = 'primary' }: Props) {
+  const isSecondary = variant === 'secondary';
+
   return (
     <Pressable
       accessibilityRole="button"
@@ -16,11 +19,15 @@ export function Button({ title, onPress, loading = false }: Props) {
       accessibilityState={{ busy: loading, disabled: loading }}
       disabled={loading}
       onPress={onPress}
-      style={({ pressed }) => [styles.button, (pressed || loading) && styles.dimmed]}>
+      style={({ pressed }) => [
+        styles.button,
+        isSecondary && styles.secondary,
+        (pressed || loading) && styles.dimmed,
+      ]}>
       {loading ? (
-        <ActivityIndicator color={colors.onPrimary} />
+        <ActivityIndicator color={isSecondary ? colors.primary : colors.onPrimary} />
       ) : (
-        <Text style={styles.title}>{title}</Text>
+        <Text style={[styles.title, isSecondary && styles.secondaryTitle]}>{title}</Text>
       )}
     </Pressable>
   );
@@ -35,6 +42,8 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     backgroundColor: colors.primary,
   },
+  secondary: { borderWidth: 1, borderColor: colors.primary, backgroundColor: 'transparent' },
   dimmed: { opacity: 0.7 },
   title: { color: colors.onPrimary, fontSize: 16, fontWeight: '600' },
+  secondaryTitle: { color: colors.primary },
 });

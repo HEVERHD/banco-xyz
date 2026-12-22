@@ -20,13 +20,13 @@ describe('navegación con sesión iniciada', () => {
 
   it.each([
     ['Nueva transferencia', '/transfer', 'CPF o CNPJ del destinatario'],
-    ['Ver transferencias', '/transfers', 'Lista de transferencias'],
+    ['Ver transferencias', '/transfers', 'Nombre del destinatario'],
   ])('"%s" lleva a %s', async (link, pathname, content) => {
     await renderRouter('src/app');
 
     await fireEvent.press(await screen.findByText(link));
 
     expect(screen).toHavePathname(pathname);
-    expect(screen.getByText(content)).toBeOnTheScreen();
+    expect(await screen.findByText(content)).toBeOnTheScreen();
   });
 });
