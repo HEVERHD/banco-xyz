@@ -1,5 +1,7 @@
 # BancoXYZ
 
+[![CI](https://github.com/HEVERHD/banco-xyz/actions/workflows/ci.yml/badge.svg)](https://github.com/HEVERHD/banco-xyz/actions/workflows/ci.yml)
+
 App móvil bancaria hecha con React Native y Expo (SDK 58) para la prueba técnica BancoXYZ.
 
 - Login con correo y contraseña, y sesión guardada en el dispositivo.
