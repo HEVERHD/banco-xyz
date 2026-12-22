@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 export default function TransfersScreen() {
   return (
     <View style={styles.container}>
-      <Text>Lista de transferências</Text>
+      <Text>Lista de transferencias</Text>
     </View>
   );
 }
