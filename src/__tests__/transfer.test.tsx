@@ -64,7 +64,7 @@ describe('transferencia', () => {
       },
     ]);
     expect(alert).toHaveBeenLastCalledWith('Transferencia realizada');
-    expect(await screen.findByText('Saldo atual')).toBeOnTheScreen();
+    expect(await screen.findByText('Saldo actual')).toBeOnTheScreen();
     expect(screen).toHavePathname('/');
   });
 

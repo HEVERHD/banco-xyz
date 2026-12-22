@@ -35,7 +35,7 @@ describe('autenticación', () => {
 
     await submit(' cliente@bancoxyz.test ', 'clave');
 
-    expect(await screen.findByText('Saldo atual')).toBeOnTheScreen();
+    expect(await screen.findByText('Saldo actual')).toBeOnTheScreen();
     expect(screen).toHavePathname('/');
     expect(login).toHaveBeenCalledWith('cliente@bancoxyz.test', 'clave');
     expect(jest.mocked(SecureStore.setItemAsync).mock.calls[0][1]).toBe(JSON.stringify(testSession));

@@ -12,7 +12,7 @@ export function BalanceCard() {
 
   return (
     <View style={styles.card}>
-      <Text style={styles.label}>Saldo atual</Text>
+      <Text style={styles.label}>Saldo actual</Text>
       {state.status === 'loading' && (
         <ActivityIndicator accessibilityLabel="Cargando saldo" color={colors.primary} />
       )}

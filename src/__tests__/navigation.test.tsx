@@ -14,7 +14,7 @@ describe('navegación con sesión iniciada', () => {
   it('abre la página inicial', async () => {
     await renderRouter('src/app');
 
-    expect(await screen.findByText('Saldo atual')).toBeOnTheScreen();
+    expect(await screen.findByText('Saldo actual')).toBeOnTheScreen();
     expect(screen).toHavePathname('/');
   });
 
