@@ -5,7 +5,7 @@ import { Platform } from 'react-native';
 import { parseCents } from '@/components/AmountField';
 import { DateField } from '@/components/DateField';
 import { validateTransfer } from '@/features/transfers/transferForm';
-import { formatDocument, isDocument, normalizeDocument } from '@/utils/document';
+import { formatDocument, isDocument, maskDocument, normalizeDocument } from '@/utils/document';
 
 jest.mock('@react-native-community/datetimepicker', () => ({
   __esModule: true,
@@ -83,5 +83,14 @@ describe('formulario de transferencia', () => {
     const chosen = new Date(2026, 6, 1);
     options.onValueChange?.({ nativeEvent: { timestamp: chosen.getTime(), utcOffset: 0 } }, chosen);
     expect(onChange).toHaveBeenCalledWith(chosen);
+  });
+});
+
+describe('maskDocument', () => {
+  it.each([
+    ['oculta parte del CPF', '12345678901', '***.456.789-**'],
+    ['deja completo el CNPJ', '12ABC34501DE35', '12.ABC.345/01DE-35'],
+  ])('%s', (_, document, expected) => {
+    expect(maskDocument(document)).toBe(expected);
   });
 });

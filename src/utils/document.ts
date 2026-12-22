@@ -20,6 +20,16 @@ export function formatDocument(value: string): string {
     : applyMask(document, '##.###.###/####-##');
 }
 
+/**
+ * Documento para mostrar fuera de la app. Oculta parte del CPF, que identifica a una
+ * persona; el CNPJ es un dato público de la empresa y queda completo.
+ */
+export function maskDocument(value: string): string {
+  const document = formatDocument(value);
+
+  return document.length === 14 ? `***${document.slice(3, 12)}**` : document;
+}
+
 function applyMask(text: string, mask: string): string {
   let result = '';
   let position = 0;
