@@ -113,6 +113,19 @@ src/
   la app. El CNPJ va completo: es un dato público de la empresa.
 - **Moneda y documentos:** la documentación no los especifica; se usan reales (BRL) y CPF o CNPJ.
 
+## Uso de IA
+
+Usé Claude Code como apoyo durante el desarrollo: escribió buena parte del código, de los tests y
+de esta documentación. Yo definí el alcance y las funciones adicionales, y probé la app en un
+teléfono Android.
+
+- **Por qué en los tests:** ayuda a cubrir casos fáciles de olvidar, como un 401 que llega tarde o
+  una sesión guardada corrupta. Además, el resultado se puede comprobar: al romper el código a
+  propósito, el test debe fallar.
+- **Lo que no detectó:** con todos los tests en verde, la app se quedaba cargando después del login.
+  El error apareció al usarla en el teléfono. La causa y la solución están comentadas en
+  `src/features/auth/useAuthorizedQuery.ts`.
+
 ## Limitaciones
 
 - La app está pensada para Android e iOS. En web no hay selector de fecha y la sesión no se
