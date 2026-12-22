@@ -13,6 +13,7 @@ type QueryState<T> = { status: 'loading' } | { status: 'error' } | { status: 'su
  */
 export function useAuthorizedQuery<T>(path: string, isValid: (value: unknown) => value is T) {
   const [state, setState] = useState<QueryState<T>>({ status: 'loading' });
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -35,5 +36,12 @@ export function useAuthorizedQuery<T>(path: string, isValid: (value: unknown) =>
     load();
   }
 
-  return { state, retry };
+  /** Vuelve a consultar sin ocultar los datos actuales. */
+  async function refresh() {
+    setIsRefreshing(true);
+    await load();
+    setIsRefreshing(false);
+  }
+
+  return { state, retry, refresh, isRefreshing };
 }

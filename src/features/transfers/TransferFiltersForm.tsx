@@ -7,7 +7,7 @@ import { DateField } from '@/components/DateField';
 import { TextField } from '@/components/TextField';
 
 import { CURRENCY } from './transferForm';
-import { NO_FILTERS, type TransferFilters } from './transferList';
+import { countAdvancedFilters, NO_FILTERS, type TransferFilters } from './transferList';
 
 type Props = {
   filters: TransferFilters;
@@ -16,6 +16,8 @@ type Props = {
 
 export function TransferFiltersForm({ filters, onChange }: Props) {
   const [isExpanded, setIsExpanded] = useState(false);
+  const activeCount = countAdvancedFilters(filters);
+  const toggleTitle = isExpanded ? 'Menos filtros' : 'Más filtros';
 
   function update(change: Partial<TransferFilters>) {
     onChange({ ...filters, ...change });
@@ -62,7 +64,7 @@ export function TransferFiltersForm({ filters, onChange }: Props) {
       <View style={styles.row}>
         <View style={styles.column}>
           <Button
-            title={isExpanded ? 'Menos filtros' : 'Más filtros'}
+            title={activeCount > 0 ? `${toggleTitle} (${activeCount})` : toggleTitle}
             variant="secondary"
             onPress={() => setIsExpanded(!isExpanded)}
           />

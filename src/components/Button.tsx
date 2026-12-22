@@ -36,7 +36,7 @@ export function Button({ title, onPress, loading = false, variant = 'primary' }:
 const styles = StyleSheet.create({
   button: {
     minHeight: 48,
-    paddingHorizontal: 24,
+    paddingHorizontal: 8,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 8,
@@ -44,6 +44,6 @@ const styles = StyleSheet.create({
   },
   secondary: { borderWidth: 1, borderColor: colors.primary, backgroundColor: 'transparent' },
   dimmed: { opacity: 0.7 },
-  title: { color: colors.onPrimary, fontSize: 16, fontWeight: '600' },
+  title: { color: colors.onPrimary, fontSize: 16, fontWeight: '600', textAlign: 'center' },
   secondaryTitle: { color: colors.primary },
 });

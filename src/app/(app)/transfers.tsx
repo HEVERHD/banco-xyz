@@ -9,7 +9,7 @@ import { filterTransfers, isTransferList, NO_FILTERS } from '@/features/transfer
 import { colors } from '@/theme';
 
 export default function TransfersScreen() {
-  const { state, retry } = useAuthorizedQuery('/transferlist', isTransferList);
+  const { state, retry, refresh, isRefreshing } = useAuthorizedQuery('/transferlist', isTransferList);
   const [filters, setFilters] = useState(NO_FILTERS);
 
   if (state.status !== 'success') {
@@ -30,6 +30,9 @@ export default function TransfersScreen() {
 
   return (
     <FlatList
+      testID="transfer-list"
+      refreshing={isRefreshing}
+      onRefresh={refresh}
       style={styles.screen}
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled"

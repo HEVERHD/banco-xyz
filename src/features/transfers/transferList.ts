@@ -42,6 +42,11 @@ function isTransfer(value: unknown): value is Transfer {
   );
 }
 
+/** Cuenta los filtros que no son el nombre, que siempre está a la vista. */
+export function countAdvancedFilters({ minCents, maxCents, from, to }: TransferFilters): number {
+  return [minCents, maxCents, from, to].filter(Boolean).length;
+}
+
 /** Devuelve las que cumplen todos los filtros, de la más reciente a la más antigua. */
 export function filterTransfers(transfers: Transfer[], filters: TransferFilters): Transfer[] {
   const name = normalizeText(filters.name);

@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
 import * as SecureStore from 'expo-secure-store';
 
@@ -103,9 +103,21 @@ describe('pantalla de transferencias', () => {
     await fireEvent.changeText(screen.getByLabelText('Valor mínimo'), '5000');
     expect(names()).toEqual(['Tienda Ejemplo', 'Ana Ejemplo']);
 
+    expect(screen.getByRole('button', { name: 'Menos filtros (1)' })).toBeOnTheScreen();
+
     // El primer toque elige hoy; después aparece el selector del sistema.
     await fireEvent.press(screen.getByRole('button', { name: 'Hasta' }));
     await fireEvent(screen.getByLabelText('Hasta'), 'valueChange', {}, new Date(2026, 1, 1));
+    expect(names()).toEqual(['Ana Ejemplo']);
+  });
+
+  it('se actualiza al deslizar hacia abajo', async () => {
+    await renderRouter('src/app', { initialUrl: '/transfers' });
+    const list = await screen.findByTestId('transfer-list');
+
+    api.mockResolvedValue({ status: 200, body: [ana] });
+    await act(async () => list.props.refreshControl.props.onRefresh());
+
     expect(names()).toEqual(['Ana Ejemplo']);
   });
 
