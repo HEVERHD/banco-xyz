@@ -2,21 +2,18 @@ import { SplashScreen, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
-import { AuthProvider, useAuth } from '@/features/auth/AuthContext';
+import { useAuthStore } from '@/features/auth/authStore';
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  return (
-    <AuthProvider>
-      <StatusBar style="auto" />
-      <RootNavigator />
-    </AuthProvider>
-  );
-}
+  const session = useAuthStore((state) => state.session);
+  const isLoading = useAuthStore((state) => state.isLoading);
+  const restore = useAuthStore((state) => state.restore);
 
-function RootNavigator() {
-  const { session, isLoading } = useAuth();
+  useEffect(() => {
+    restore();
+  }, [restore]);
 
   useEffect(() => {
     if (!isLoading) SplashScreen.hide();
@@ -26,13 +23,16 @@ function RootNavigator() {
   if (isLoading) return null;
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Protected guard={session !== null}>
-        <Stack.Screen name="(app)" />
-      </Stack.Protected>
-      <Stack.Protected guard={session === null}>
-        <Stack.Screen name="login" />
-      </Stack.Protected>
-    </Stack>
+    <>
+      <StatusBar style="auto" />
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Protected guard={session !== null}>
+          <Stack.Screen name="(app)" />
+        </Stack.Protected>
+        <Stack.Protected guard={session === null}>
+          <Stack.Screen name="login" />
+        </Stack.Protected>
+      </Stack>
+    </>
   );
 }

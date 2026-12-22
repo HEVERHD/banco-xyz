@@ -3,13 +3,13 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text } from 're
 
 import { Button } from '@/components/Button';
 import { TextField } from '@/components/TextField';
-import { useAuth } from '@/features/auth/AuthContext';
+import { useAuthStore } from '@/features/auth/authStore';
 import { validateCredentials, type CredentialErrors } from '@/features/auth/validateCredentials';
 import { ApiError } from '@/services/api/client';
 import { colors } from '@/theme';
 
 export default function LoginScreen() {
-  const { signIn } = useAuth();
+  const signIn = useAuthStore((state) => state.signIn);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fieldErrors, setFieldErrors] = useState<CredentialErrors>({});

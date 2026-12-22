@@ -4,7 +4,7 @@ import * as SecureStore from 'expo-secure-store';
 
 import { mockRequest } from '@/services/api/mock';
 
-import { testSession } from './session.fixture';
+import { resetAuthStore, testSession } from './session.fixture';
 
 jest.mock('expo-secure-store');
 jest.mock('@/services/api/mock', () => ({ MOCK_TOKEN: 'mock-token', mockRequest: jest.fn() }));
@@ -16,6 +16,7 @@ function balanceOf(accountBalance: number) {
 }
 
 beforeEach(() => {
+  resetAuthStore();
   // resetAllMocks borraría también los mocks internos de React Native.
   api.mockReset();
   jest.mocked(SecureStore.deleteItemAsync).mockReset();

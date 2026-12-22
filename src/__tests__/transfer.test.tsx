@@ -6,7 +6,7 @@ import { Alert, type AlertButton } from 'react-native';
 import { mockRequest } from '@/services/api/mock';
 import { toIsoDate } from '@/utils/date';
 
-import { testSession } from './session.fixture';
+import { resetAuthStore, testSession } from './session.fixture';
 
 jest.mock('expo-secure-store');
 jest.mock('@/services/api/mock', () => ({ MOCK_TOKEN: 'mock-token', mockRequest: jest.fn() }));
@@ -35,6 +35,7 @@ async function answerConfirmation(answer: 'Confirmar' | 'Cancelar') {
 }
 
 beforeEach(() => {
+  resetAuthStore();
   jest.resetAllMocks();
   jest.mocked(SecureStore.getItemAsync).mockResolvedValue(JSON.stringify(testSession));
   transferResponse = { status: 200, body: { status: 'success' } };

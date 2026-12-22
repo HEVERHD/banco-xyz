@@ -1,12 +1,9 @@
-import type { AuthorizedRequest } from '@/features/auth/AuthContext';
+import { authorizedRequest } from '@/features/auth/authorizedRequest';
 import { ApiError } from '@/services/api/client';
 
 import type { TransferPayload } from './transferForm';
 
-export async function sendTransfer(
-  authorizedRequest: AuthorizedRequest,
-  payload: TransferPayload,
-): Promise<void> {
+export async function sendTransfer(payload: TransferPayload): Promise<void> {
   const response = await authorizedRequest('/transfer', { method: 'POST', body: payload });
 
   // La API también puede informar el rechazo con 200 y status "error".

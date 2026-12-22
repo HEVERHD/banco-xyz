@@ -5,7 +5,7 @@ import * as SecureStore from 'expo-secure-store';
 import { login } from '@/features/auth/login';
 import { ApiError } from '@/services/api/client';
 
-import { testSession } from './session.fixture';
+import { resetAuthStore, testSession } from './session.fixture';
 
 jest.mock('expo-secure-store');
 jest.mock('@/features/auth/login');
@@ -17,6 +17,7 @@ async function submit(email: string, password: string) {
 }
 
 beforeEach(() => {
+  resetAuthStore();
   jest.resetAllMocks();
   jest.mocked(SecureStore.getItemAsync).mockResolvedValue(null);
 });

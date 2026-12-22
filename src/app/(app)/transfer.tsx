@@ -6,7 +6,6 @@ import { AmountField } from '@/components/AmountField';
 import { Button } from '@/components/Button';
 import { DateField } from '@/components/DateField';
 import { TextField } from '@/components/TextField';
-import { useAuth } from '@/features/auth/AuthContext';
 import { sendTransfer } from '@/features/transfers/sendTransfer';
 import {
   CURRENCY,
@@ -21,7 +20,6 @@ import { formatCurrency } from '@/utils/currency';
 import { formatIsoDate, toIsoDate } from '@/utils/date';
 
 export default function TransferScreen() {
-  const { authorizedRequest } = useAuth();
   const [cents, setCents] = useState(0);
   const [document, setDocument] = useState('');
   const [date, setDate] = useState(() => new Date());
@@ -55,7 +53,7 @@ export default function TransferScreen() {
 
   async function send(payload: TransferPayload) {
     try {
-      await sendTransfer(authorizedRequest, payload);
+      await sendTransfer(payload);
       Alert.alert(isScheduled ? 'Transferencia programada' : 'Transferencia realizada');
       router.dismissTo('/');
     } catch (error) {

@@ -2,12 +2,13 @@ import { fireEvent, screen } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
 import * as SecureStore from 'expo-secure-store';
 
-import { testSession } from './session.fixture';
+import { resetAuthStore, testSession } from './session.fixture';
 
 jest.mock('expo-secure-store');
 
 describe('navegación con sesión iniciada', () => {
   beforeEach(() => {
+    resetAuthStore();
     jest.mocked(SecureStore.getItemAsync).mockResolvedValue(JSON.stringify(testSession));
   });
 

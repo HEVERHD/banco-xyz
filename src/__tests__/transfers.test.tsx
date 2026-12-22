@@ -10,7 +10,7 @@ import {
 } from '@/features/transfers/transferList';
 import { mockRequest } from '@/services/api/mock';
 
-import { testSession } from './session.fixture';
+import { resetAuthStore, testSession } from './session.fixture';
 
 jest.mock('expo-secure-store');
 jest.mock('@/services/api/mock', () => ({ MOCK_TOKEN: 'mock-token', mockRequest: jest.fn() }));
@@ -35,6 +35,7 @@ function names() {
 }
 
 beforeEach(() => {
+  resetAuthStore();
   api.mockReset();
   api.mockResolvedValue({ status: 200, body: transfers });
   jest.mocked(SecureStore.getItemAsync).mockResolvedValue(JSON.stringify(testSession));

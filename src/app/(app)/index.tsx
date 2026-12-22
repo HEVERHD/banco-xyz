@@ -2,12 +2,13 @@ import { Link } from 'expo-router';
 import { Alert, ScrollView, StyleSheet, Text } from 'react-native';
 
 import { Button } from '@/components/Button';
-import { useAuth } from '@/features/auth/AuthContext';
+import { useAuthStore } from '@/features/auth/authStore';
 import { BalanceCard } from '@/features/balance/BalanceCard';
 import { colors } from '@/theme';
 
 export default function HomeScreen() {
-  const { session, signOut } = useAuth();
+  const session = useAuthStore((state) => state.session);
+  const signOut = useAuthStore((state) => state.signOut);
 
   async function handleSignOut() {
     try {
