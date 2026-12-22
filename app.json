@@ -40,6 +40,12 @@
           "style": "dark"
         }
       ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "BancoXYZ usa Face ID para confirmar tus transferencias."
+        }
+      ],
       "expo-system-ui"
     ],
     "experiments": {
