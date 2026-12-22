@@ -5,13 +5,10 @@ import * as SecureStore from 'expo-secure-store';
 import { login } from '@/features/auth/login';
 import { ApiError } from '@/services/api/client';
 
+import { testSession } from './session.fixture';
+
 jest.mock('expo-secure-store');
 jest.mock('@/features/auth/login');
-
-const session = {
-  token: 'token-teste',
-  user: { id: 1, name: 'Cliente Teste', email: 'cliente@bancoxyz.test' },
-};
 
 async function submit(email: string, password: string) {
   await fireEvent.changeText(await screen.findByLabelText('Correo electrónico'), email);
@@ -33,15 +30,15 @@ describe('autenticación', () => {
   });
 
   it('ingresa, guarda la sesión y lleva a la página inicial', async () => {
-    jest.mocked(login).mockResolvedValue(session);
+    jest.mocked(login).mockResolvedValue(testSession);
     await renderRouter('src/app');
 
     await submit(' cliente@bancoxyz.test ', 'clave');
 
-    expect(await screen.findByText('Saldo')).toBeOnTheScreen();
+    expect(await screen.findByText('Saldo atual')).toBeOnTheScreen();
     expect(screen).toHavePathname('/');
     expect(login).toHaveBeenCalledWith('cliente@bancoxyz.test', 'clave');
-    expect(jest.mocked(SecureStore.setItemAsync).mock.calls[0][1]).toBe(JSON.stringify(session));
+    expect(jest.mocked(SecureStore.setItemAsync).mock.calls[0][1]).toBe(JSON.stringify(testSession));
   });
 
   it.each([
@@ -76,7 +73,7 @@ describe('autenticación', () => {
   });
 
   it('al salir, borra la sesión y vuelve al login', async () => {
-    jest.mocked(SecureStore.getItemAsync).mockResolvedValue(JSON.stringify(session));
+    jest.mocked(SecureStore.getItemAsync).mockResolvedValue(JSON.stringify(testSession));
     await renderRouter('src/app');
 
     await fireEvent.press(await screen.findByRole('button', { name: 'Cerrar sesión' }));

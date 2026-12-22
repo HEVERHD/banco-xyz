@@ -1,11 +1,13 @@
 import { Link } from 'expo-router';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Text } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { useAuth } from '@/features/auth/AuthContext';
+import { BalanceCard } from '@/features/balance/BalanceCard';
+import { colors } from '@/theme';
 
 export default function HomeScreen() {
-  const { signOut } = useAuth();
+  const { session, signOut } = useAuth();
 
   async function handleSignOut() {
     try {
@@ -16,15 +18,25 @@ export default function HomeScreen() {
   }
 
   return (
-    <View style={styles.container}>
-      <Text>Saldo</Text>
-      <Link href="/transfer">Nueva transferencia</Link>
-      <Link href="/transfers">Ver transferencias</Link>
+    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+      <Text accessibilityRole="header" style={styles.greeting}>
+        Hola, {session?.user.name}
+      </Text>
+      <BalanceCard />
+      <Link href="/transfer" style={styles.link}>
+        Nueva transferencia
+      </Link>
+      <Link href="/transfers" style={styles.link}>
+        Ver transferencias
+      </Link>
       <Button title="Cerrar sesión" onPress={handleSignOut} />
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16 },
+  screen: { flex: 1, backgroundColor: colors.background },
+  content: { padding: 24, gap: 16 },
+  greeting: { color: colors.text, fontSize: 20, fontWeight: '600' },
+  link: { paddingVertical: 12, color: colors.primary, fontSize: 16, fontWeight: '600' },
 });

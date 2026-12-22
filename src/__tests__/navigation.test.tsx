@@ -2,22 +2,19 @@ import { fireEvent, screen } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
 import * as SecureStore from 'expo-secure-store';
 
-jest.mock('expo-secure-store');
+import { testSession } from './session.fixture';
 
-const session = {
-  token: 'token-teste',
-  user: { id: 1, name: 'Cliente Teste', email: 'cliente@bancoxyz.test' },
-};
+jest.mock('expo-secure-store');
 
 describe('navegación con sesión iniciada', () => {
   beforeEach(() => {
-    jest.mocked(SecureStore.getItemAsync).mockResolvedValue(JSON.stringify(session));
+    jest.mocked(SecureStore.getItemAsync).mockResolvedValue(JSON.stringify(testSession));
   });
 
   it('abre la página inicial', async () => {
     await renderRouter('src/app');
 
-    expect(await screen.findByText('Saldo')).toBeOnTheScreen();
+    expect(await screen.findByText('Saldo atual')).toBeOnTheScreen();
     expect(screen).toHavePathname('/');
   });
 
