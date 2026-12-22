@@ -3,8 +3,8 @@
 App móvil bancaria hecha con React Native y Expo (SDK 58) para la prueba técnica BancoXYZ.
 
 - Login con correo y contraseña, y sesión guardada en el dispositivo.
-- Saldo actual en la página inicial.
-- Transferencias inmediatas o programadas para una fecha futura.
+- Saldo actual, que se puede ocultar, y últimas transferencias en la página inicial.
+- Transferencias inmediatas o programadas para una fecha futura, con comprobante.
 - Listado de transferencias con filtros por destinatario, valor y fecha.
 
 ## Requisitos
@@ -91,6 +91,9 @@ src/
 
 - **Sesión:** el token se guarda cifrado con `expo-secure-store`. Si la API responde 401, la
   sesión se cierra y se vuelve al login.
+- **Estado:** la sesión vive en un store de Zustand, para que las peticiones lean el token y
+  puedan cerrarla fuera de React. Saldo y listado no se guardan ahí: se consultan a la API cada
+  vez que se abre la pantalla.
 - **Valores:** el formulario trabaja en centavos enteros para no perder precisión.
 - **Confirmación:** antes de transferir se muestran los datos. Si la API no responde, la app pide
   revisar el listado antes de repetir, porque la transferencia pudo haberse hecho.
