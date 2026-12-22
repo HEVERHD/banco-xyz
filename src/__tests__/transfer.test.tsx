@@ -36,13 +36,18 @@ async function answerConfirmation(answer: 'Confirmar' | 'Cancelar') {
 
 beforeEach(() => {
   resetAuthStore();
-  jest.resetAllMocks();
+  // resetAllMocks borraría también los mocks internos de React Native.
+  alert.mockReset();
+  api.mockReset();
   jest.mocked(SecureStore.getItemAsync).mockResolvedValue(JSON.stringify(testSession));
   transferResponse = { status: 200, body: { status: 'success' } };
   api.mockImplementation(async (path) =>
     path === '/transfer'
       ? transferResponse
-      : { status: 200, body: { currency: 'BRL', accountBalance: 100 } },
+      : {
+          status: 200,
+          body: path === '/balance' ? { currency: 'BRL', accountBalance: 100 } : [],
+        },
   );
 });
 
@@ -64,7 +69,11 @@ describe('transferencia', () => {
         transferDate: toIsoDate(new Date()),
       },
     ]);
-    expect(alert).toHaveBeenLastCalledWith('Transferencia realizada');
+    expect(await screen.findByText('Transferencia realizada')).toBeOnTheScreen();
+    expect(screen.getByText('111.111.111-11')).toBeOnTheScreen();
+    expect(screen.getByText('R$ 10,50')).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Volver al inicio' }));
     expect(await screen.findByText('Saldo actual')).toBeOnTheScreen();
     expect(screen).toHavePathname('/');
   });
@@ -82,7 +91,7 @@ describe('transferencia', () => {
     await answerConfirmation('Confirmar');
 
     expect(sentTransfers()).toEqual([expect.objectContaining({ transferDate: '2999-01-15' })]);
-    expect(alert).toHaveBeenLastCalledWith('Transferencia programada');
+    expect(await screen.findByText('Transferencia programada')).toBeOnTheScreen();
   });
 
   it('no envía nada al cancelar y permite intentar de nuevo', async () => {
@@ -106,6 +115,16 @@ describe('transferencia', () => {
     expect(alert).not.toHaveBeenCalled();
   });
 
+  it('muestra el saldo disponible y no deja superarlo', async () => {
+    await fillForm('10001', '11111111111');
+    expect(await screen.findByText(/^Saldo disponible: R\$\s100,00$/)).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Transferir' }));
+
+    expect(screen.getByText('El valor supera tu saldo disponible.')).toBeOnTheScreen();
+    expect(alert).not.toHaveBeenCalled();
+  });
+
   it.each([
     ['400', { status: 400, body: null }, /^Transferencia rechazada/],
     ['status "error"', { status: 200, body: { status: 'error' } }, /^Transferencia rechazada/],
@@ -120,6 +139,8 @@ describe('transferencia', () => {
 
     expect(await screen.findByText(message)).toBeOnTheScreen();
     expect(screen).toHavePathname('/transfer');
-    expect(screen.getByLabelText('CPF o CNPJ del destinatario').props.value).toBe('11111111111');
+    expect(screen.getByLabelText('CPF o CNPJ del destinatario').props.value).toBe(
+      '111.111.111-11',
+    );
   });
 });

@@ -24,11 +24,23 @@ export type TransferPayload = {
   transferDate: string;
 };
 
-export function validateTransfer(form: TransferForm, today: Date): TransferErrors {
+/** `available` es el saldo, si se conoce: la API tiene la última palabra. */
+export function validateTransfer(
+  form: TransferForm,
+  today: Date,
+  available?: number,
+): TransferErrors {
   const errors: TransferErrors = {};
 
   if (form.cents <= 0) {
     errors.cents = 'Ingresa un valor mayor que cero.';
+  } else if (
+    available !== undefined &&
+    form.cents > Math.round(available * 100) &&
+    // Una transferencia programada solo necesita saldo cuando llega su fecha.
+    toIsoDate(form.date) === toIsoDate(today)
+  ) {
+    errors.cents = 'El valor supera tu saldo disponible.';
   }
   if (!isDocument(normalizeDocument(form.document))) {
     errors.document = 'Ingresa un CPF o CNPJ válido.';

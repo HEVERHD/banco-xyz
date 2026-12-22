@@ -1,6 +1,6 @@
 /** Quita la puntuación: "123.456.789-01" pasa a ser "12345678901". */
 export function normalizeDocument(value: string): string {
-  return value.replace(/[\s./-]/g, '').toUpperCase();
+  return value.replace(/[^a-z\d]/gi, '').toUpperCase();
 }
 
 /**
@@ -9,4 +9,24 @@ export function normalizeDocument(value: string): string {
  */
 export function isDocument(value: string): boolean {
   return /^(\d{11}|[A-Z\d]{12}\d{2})$/.test(value);
+}
+
+/** Aplica la máscara de CPF o CNPJ, también a un documento a medio escribir. */
+export function formatDocument(value: string): string {
+  const document = normalizeDocument(value).slice(0, 14);
+
+  return /^\d{0,11}$/.test(document)
+    ? applyMask(document, '###.###.###-##')
+    : applyMask(document, '##.###.###/####-##');
+}
+
+function applyMask(text: string, mask: string): string {
+  let result = '';
+  let position = 0;
+
+  for (const symbol of mask) {
+    if (position === text.length) break;
+    result += symbol === '#' ? text[position++] : symbol;
+  }
+  return result;
 }

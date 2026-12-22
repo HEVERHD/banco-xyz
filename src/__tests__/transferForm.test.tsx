@@ -5,7 +5,7 @@ import { Platform } from 'react-native';
 import { parseCents } from '@/components/AmountField';
 import { DateField } from '@/components/DateField';
 import { validateTransfer } from '@/features/transfers/transferForm';
-import { isDocument, normalizeDocument } from '@/utils/document';
+import { formatDocument, isDocument, normalizeDocument } from '@/utils/document';
 
 jest.mock('@react-native-community/datetimepicker', () => ({
   __esModule: true,
@@ -33,6 +33,30 @@ describe('formulario de transferencia', () => {
     ['', false],
   ])('documento %s: %s', (value, expected) => {
     expect(isDocument(normalizeDocument(value))).toBe(expected);
+  });
+
+  it.each([
+    ['', ''],
+    ['111', '111'],
+    ['1111', '111.1'],
+    ['11111111111', '111.111.111-11'],
+    ['111111111112', '11.111.111/1112'],
+    ['12abc34501de35', '12.ABC.345/01DE-35'],
+    ['33.333.333/0001-3399', '33.333.333/0001-33'],
+  ])('formatDocument(%s) es %s', (value, expected) => {
+    expect(formatDocument(value)).toBe(expected);
+  });
+
+  it('exige saldo solo para transferir hoy', () => {
+    const today = new Date(2026, 5, 10);
+    const form = { cents: 1001, document: '11111111111', date: today };
+
+    expect(validateTransfer(form, today, 10)).toEqual({
+      cents: 'El valor supera tu saldo disponible.',
+    });
+    expect(validateTransfer(form, today, 10.01)).toEqual({});
+    expect(validateTransfer(form, today)).toEqual({});
+    expect(validateTransfer({ ...form, date: new Date(2026, 5, 11) }, today, 10)).toEqual({});
   });
 
   it('acepta hoy a cualquier hora y rechaza ayer', () => {

@@ -7,4 +7,5 @@ export const colors = {
   textMuted: '#5A6872',
   border: '#8A98A3',
   error: '#B3261E',
+  success: '#1E7B4F',
 };
