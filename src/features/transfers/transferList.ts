@@ -1,12 +1,10 @@
-import { isCurrencyCode } from '@/utils/currency';
-import { isIsoDate, toIsoDate } from '@/utils/date';
+import { toIsoDate } from '@/utils/date';
 
-/** Elemento de GET /transferlist; la API lo escribe "payeer". */
 export type Transfer = {
   value: number;
   date: string;
   currency: string;
-  payeer: { document: string; name: string };
+  recipient: { document: string; name: string };
 };
 
 export type TransferFilters = {
@@ -26,22 +24,6 @@ export const NO_FILTERS: TransferFilters = {
   to: null,
 };
 
-export function isTransferList(value: unknown): value is Transfer[] {
-  return Array.isArray(value) && value.every(isTransfer);
-}
-
-function isTransfer(value: unknown): value is Transfer {
-  const transfer = value as Partial<Transfer> | null | undefined;
-  return (
-    Number.isFinite(transfer?.value) &&
-    typeof transfer?.date === 'string' &&
-    isIsoDate(transfer.date) &&
-    isCurrencyCode(transfer.currency) &&
-    typeof transfer.payeer?.document === 'string' &&
-    typeof transfer.payeer.name === 'string'
-  );
-}
-
 /** Cuenta los filtros que no son el nombre, que siempre está a la vista. */
 export function countAdvancedFilters({ minCents, maxCents, from, to }: TransferFilters): number {
   return [minCents, maxCents, from, to].filter(Boolean).length;
@@ -55,10 +37,10 @@ export function filterTransfers(transfers: Transfer[], filters: TransferFilters)
   const to = filters.to && toIsoDate(filters.to);
 
   return transfers
-    .filter(({ value, date, payeer }) => {
+    .filter(({ value, date, recipient }) => {
       const cents = Math.round(value * 100);
       return (
-        normalizeText(payeer.name).includes(name) &&
+        normalizeText(recipient.name).includes(name) &&
         cents >= filters.minCents &&
         (filters.maxCents === 0 || cents <= filters.maxCents) &&
         (!from || date >= from) &&

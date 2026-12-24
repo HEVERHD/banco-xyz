@@ -6,13 +6,13 @@ import { formatIsoDate, toIsoDate } from '@/utils/date';
 
 import type { Transfer } from './transferList';
 
-export function TransferItem({ value, date, currency, payeer }: Transfer) {
+export function TransferItem({ value, date, currency, recipient }: Transfer) {
   const isScheduled = date > toIsoDate(new Date());
 
   return (
     <View accessible style={styles.item}>
       <View style={styles.details}>
-        <Text style={styles.name}>{payeer.name}</Text>
+        <Text style={styles.name}>{recipient.name}</Text>
         <Text style={styles.date}>{formatIsoDate(date)}</Text>
         {isScheduled && <Text style={styles.scheduled}>Programada</Text>}
       </View>

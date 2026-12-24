@@ -2,14 +2,14 @@ import { useState } from 'react';
 import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
 
 import { LoadError } from '@/components/LoadError';
-import { useAuthorizedQuery } from '@/features/auth/useAuthorizedQuery';
 import { TransferFiltersForm } from '@/features/transfers/TransferFiltersForm';
 import { TransferItem } from '@/features/transfers/TransferItem';
-import { filterTransfers, isTransferList, NO_FILTERS } from '@/features/transfers/transferList';
+import { filterTransfers, NO_FILTERS } from '@/features/transfers/transferList';
+import { useTransfers } from '@/features/transfers/useTransfers';
 import { colors } from '@/theme';
 
 export default function TransfersScreen() {
-  const { state, retry, refresh, isRefreshing } = useAuthorizedQuery('/transferlist', isTransferList);
+  const { state, retry, refresh, isRefreshing } = useTransfers();
   const [filters, setFilters] = useState(NO_FILTERS);
 
   if (state.status !== 'success') {

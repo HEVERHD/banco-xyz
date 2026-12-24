@@ -3,11 +3,11 @@ import { renderRouter } from 'expo-router/testing-library';
 import * as SecureStore from 'expo-secure-store';
 
 import {
-  filterTransfers,
-  isTransferList,
-  NO_FILTERS,
-  type Transfer,
-} from '@/features/transfers/transferList';
+  adaptTransfer,
+  isApiTransferList,
+  type ApiTransfer,
+} from '@/features/transfers/transferAdapter';
+import { filterTransfers, NO_FILTERS } from '@/features/transfers/transferList';
 import { mockRequest } from '@/services/api/mock';
 
 import { resetAuthStore, testSession } from './session.fixture';
@@ -21,14 +21,17 @@ jest.mock('@react-native-community/datetimepicker', () => ({
 
 const api = jest.mocked(mockRequest);
 
-function createTransfer(name: string, value: number, date: string): Transfer {
+function createApiTransfer(name: string, value: number, date: string): ApiTransfer {
   return { value, date, currency: 'BRL', payeer: { document: '11111111111', name } };
 }
 
-const jose = createTransfer('José Ejemplo', 19.99, '2026-03-10');
-const ana = createTransfer('Ana Ejemplo', 500, '2026-01-05');
-const scheduled = createTransfer('Tienda Ejemplo', 80, '2999-01-15');
-const transfers = [ana, scheduled, jose];
+const apiTransfers = [
+  createApiTransfer('Ana Ejemplo', 500, '2026-01-05'),
+  createApiTransfer('Tienda Ejemplo', 80, '2999-01-15'),
+  createApiTransfer('José Ejemplo', 19.99, '2026-03-10'),
+];
+const transfers = apiTransfers.map(adaptTransfer);
+const [ana, scheduled, jose] = transfers;
 
 function names() {
   return screen.queryAllByText(/Ejemplo$/).map((element) => element.props.children);
@@ -37,7 +40,7 @@ function names() {
 beforeEach(() => {
   resetAuthStore();
   api.mockReset();
-  api.mockResolvedValue({ status: 200, body: transfers });
+  api.mockResolvedValue({ status: 200, body: apiTransfers });
   jest.mocked(SecureStore.getItemAsync).mockResolvedValue(JSON.stringify(testSession));
 });
 
@@ -61,14 +64,30 @@ describe('filterTransfers', () => {
   });
 });
 
-describe('isTransferList', () => {
+describe('adaptador de transferencias', () => {
+  it('traduce "payeer" de la API a "recipient"', () => {
+    const apiTransfer = {
+      value: 10.5,
+      date: '2026-01-05',
+      currency: 'BRL',
+      payeer: { document: '11111111111', name: 'Ana Ejemplo' },
+    };
+
+    expect(adaptTransfer(apiTransfer)).toEqual({
+      value: 10.5,
+      date: '2026-01-05',
+      currency: 'BRL',
+      recipient: { document: '11111111111', name: 'Ana Ejemplo' },
+    });
+  });
+
   it.each([
     ['null', null, false],
     ['lista vacía', [], true],
-    ['fecha inválida', [{ ...ana, date: '05/01/2026' }], false],
-    ['sin destinatario', [{ ...ana, payeer: undefined }], false],
-  ])('%s: %s', (_, value, expected) => {
-    expect(isTransferList(value)).toBe(expected);
+    ['fecha inválida', [{ ...apiTransfers[0], date: '05/01/2026' }], false],
+    ['sin destinatario', [{ ...apiTransfers[0], payeer: undefined }], false],
+  ])('acepta solo el formato documentado: %s, %s', (_, value, expected) => {
+    expect(isApiTransferList(value)).toBe(expected);
   });
 });
 
@@ -115,7 +134,7 @@ describe('pantalla de transferencias', () => {
     await renderRouter('src/app', { initialUrl: '/transfers' });
     const list = await screen.findByTestId('transfer-list');
 
-    api.mockResolvedValue({ status: 200, body: [ana] });
+    api.mockResolvedValue({ status: 200, body: [apiTransfers[0]] });
     await act(async () => list.props.refreshControl.props.onRefresh());
 
     expect(names()).toEqual(['Ana Ejemplo']);

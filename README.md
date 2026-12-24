@@ -103,6 +103,9 @@ src/
 - **Estado:** la sesión vive en un store de Zustand, para que las peticiones lean el token y
   puedan cerrarla fuera de React. Saldo y listado no se guardan ahí: se consultan a la API cada
   vez que se abre la pantalla.
+- **Adaptadores:** `adaptTransfer` traduce cada transferencia del listado al modelo de la app, para
+  que los nombres de la API (como `payeer`) no lleguen a sus pantallas. `toPayload` hace lo inverso
+  con el formulario: lo convierte en el cuerpo que pide la API.
 - **Valores:** el formulario trabaja en centavos enteros para no perder precisión.
 - **Confirmación:** antes de transferir se muestran los datos. Si la API no responde, la app pide
   revisar el listado antes de repetir, porque la transferencia pudo haberse hecho.

@@ -1,17 +1,17 @@
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 import { LoadError } from '@/components/LoadError';
-import { useAuthorizedQuery } from '@/features/auth/useAuthorizedQuery';
 import { colors } from '@/theme';
 
 import { TransferItem } from './TransferItem';
-import { filterTransfers, isTransferList, NO_FILTERS, type Transfer } from './transferList';
+import { filterTransfers, NO_FILTERS, type Transfer } from './transferList';
+import { useTransfers } from './useTransfers';
 
 const MAX_ITEMS = 3;
 
 /** Las últimas ya realizadas; las programadas solo aparecen en el listado completo. */
 export function RecentTransfers() {
-  const { state, retry } = useAuthorizedQuery('/transferlist', isTransferList);
+  const { state, retry } = useTransfers();
 
   return (
     <View style={styles.container}>
